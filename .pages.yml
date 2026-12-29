@@ -1,0 +1,152 @@
+media:
+  input: assets/uploads
+  output: /assets/uploads
+content:
+- name: homepage
+  label: Homepage & settings
+  type: file
+  path: content.json
+  format: json
+  fields:
+  - name: settings
+    type: object
+    label: Website settings
+    fields:
+    - name: tagline
+      type: string
+      label: Tagline
+      required: true
+    - name: poem
+      type: text
+      label: Homepage poem
+      description: Keep the line breaks just as you wrote them.
+      required: true
+    - name: homeNote
+      type: text
+      label: Small note below the poem
+    - name: writingsDescription
+      type: string
+      label: Writings description
+    - name: perspectivesDescription
+      type: string
+      label: Perspectives description
+    - name: sketchesDescription
+      type: string
+      label: Sketches description
+    - name: feedbackUrl
+      type: string
+      label: Reader feedback form URL
+      description: Optional HTTPS link to your feedback form.
+- name: writings
+  label: Writings
+  type: file
+  path: content/writings.json
+  format: json
+  list: true
+  fields:
+  - name: slug
+    type: string
+    label: Unique link ID
+    required: true
+    description: Use a unique short ID, e.g. december-rain. Keep it unchanged after publishing.
+  - name: title
+    type: string
+    label: Title
+    required: true
+  - name: date
+    type: date
+    label: Publication date
+    required: true
+  - name: body
+    type: text
+    label: Writing
+    description: Plain text; line breaks and spacing are preserved.
+  - name: image
+    type: image
+    label: Cover image
+  - name: imageAlt
+    type: string
+    label: Image description (alt text)
+  - name: caption
+    type: text
+    label: Caption
+- name: perspectives
+  label: Perspectives
+  type: file
+  path: content/perspectives.json
+  format: json
+  list: true
+  fields:
+  - name: slug
+    type: string
+    label: Unique link ID
+    required: true
+    description: Use a unique short ID, e.g. december-rain. Keep it unchanged after publishing.
+  - name: title
+    type: string
+    label: Title
+    required: true
+  - name: date
+    type: date
+    label: Publication date
+    required: true
+  - name: image
+    type: image
+    label: Image
+    required: true
+  - name: imageAlt
+    type: string
+    label: Image description (alt text)
+  - name: caption
+    type: text
+    label: Caption
+  - name: body
+    type: text
+    label: Optional longer description
+- name: sketches
+  label: Sketches
+  type: file
+  path: content/sketches.json
+  format: json
+  list: true
+  fields:
+  - name: slug
+    type: string
+    label: Unique link ID
+    required: true
+    description: Use a unique short ID, e.g. december-rain. Keep it unchanged after publishing.
+  - name: title
+    type: string
+    label: Title
+    required: true
+  - name: date
+    type: date
+    label: Publication date
+    required: true
+  - name: image
+    type: image
+    label: Image
+    required: true
+  - name: imageAlt
+    type: string
+    label: Image description (alt text)
+  - name: caption
+    type: text
+    label: Caption
+  - name: body
+    type: text
+    label: Optional longer description
+- name: reviews
+  label: Reader notes (approved)
+  type: file
+  path: content/reviews.json
+  format: json
+  list: true
+  fields:
+  - name: name
+    type: string
+    label: Reader display name
+  - name: quote
+    type: text
+    label: Approved reader note
+    required: true
