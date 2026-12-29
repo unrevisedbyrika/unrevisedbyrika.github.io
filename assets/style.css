@@ -190,3 +190,22 @@ html[data-design="2"] #collection{padding-top:45px}
  .carousel-heading h2{font-size:27px}
  .carousel-actions button{width:30px;height:30px}
 }
+/* Balance logo and homepage poem */
+html[data-design="2"] header .brand {
+  width: min(86vw, 440px);
+}
+html[data-design="2"] .ur-verse {
+  font-size: clamp(20px, 3.2vw, 28px);
+  line-height: 1.45;
+}
+html[data-design="2"] .ur-home-intro {
+  padding: 48px 8px 56px;
+}
+@media (max-width: 640px) {
+  html[data-design="2"] header .brand {
+    width: min(82vw, 340px);
+  }
+  html[data-design="2"] .ur-verse {
+    font-size: clamp(19px, 5.5vw, 24px);
+  }
+}
