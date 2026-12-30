@@ -373,3 +373,75 @@ footer::before{flex-basis:100%;height:25px;width:100%;mask-size:25px;-webkit-mas
 .trace-frame{width:100%;height:700px;border:0;display:block;margin-top:12px;background:white} .trace-open-form{font:13px Lora,Georgia,serif;display:inline-block;text-decoration:underline;text-underline-offset:4px;margin-top:8px} .ur-quote-empty{font-style:italic;color:var(--accent);font-size:13px;margin:10px 0} .ur-footer-contact[hidden]{display:none!important}
 
 .ur-privacy{flex-basis:100%;text-align:center;margin:3px auto 0;font:11px/1.6 Lora,Georgia,serif;color:var(--accent)}.ur-privacy summary{cursor:pointer;display:inline-block}.ur-privacy p{max-width:560px;margin:8px auto 0;font-size:11px;text-align:left}
+
+/* Small reader features: match the sticky header's dusty maroon, without a hard box. */
+.ur-follow,.trace{
+  --ink:#391f25;--accent:#632638;--line:#965467;--ur-soft-stroke:#b56b8440;
+  background:linear-gradient(90deg,transparent 0%,#dfb3be 8%,#dfb3be 92%,transparent 100%)!important;
+  color:var(--ink);max-width:475px;padding:16px 26px;margin:24px auto;border:0;border-radius:0
+}
+html[data-theme=dark] .ur-follow,html[data-theme=dark] .trace{
+  --ink:#f6e9dc;--accent:#f3c4c5;--line:#bb8b9c;--ur-soft-stroke:#f3c4c52c;
+  background:linear-gradient(90deg,transparent 0%,#542c3b 8%,#542c3b 92%,transparent 100%)!important
+}
+.ur-follow::before,.trace::before{width:21px;height:21px;margin:0 auto 7px;opacity:.85}
+.ur-follow h2{color:var(--ink);font-size:22px!important}
+.ur-follow h2::after{display:none}
+.ur-follow input,.trace input:not([type=radio]),.trace textarea{color:var(--ink);border-bottom:1px solid var(--line)}
+.ur-follow input::placeholder,.trace input::placeholder,.trace textarea::placeholder{color:var(--accent);opacity:.85}
+.ur-follow button,.trace-actions button{background:#632638;color:#fff6f4;border:1px solid #632638}
+html[data-theme=dark] .ur-follow button,html[data-theme=dark] .trace-actions button{background:#f3c4c5;color:#391f25;border-color:#f3c4c5}
+.trace{padding:13px 26px 12px}
+.trace summary{padding:5px 0;font-size:17px;font-weight:500}
+.trace summary span:last-child{font-weight:500}
+.trace .trace-inner{padding:11px 0 6px}
+.trace .trace-reaction{border:1px solid transparent;padding:4px 6px;border-radius:12px}
+.trace .trace-reaction:has(input:checked){border:1px solid var(--accent);background:var(--accent);color:#fff6f4}
+html[data-theme=dark] .trace .trace-reaction:has(input:checked){color:#391f25}
+.trace .trace-reaction input{margin:0}
+.trace form .trace-hint{font-size:11px;margin:8px 0 0;line-height:1.5}
+.trace .trace-actions .trace-hint{margin:0}
+.trace .trace-open-form{font-size:11px;color:var(--accent);margin-top:9px}
+.trace>.trace-comments{padding-top:5px}
+.trace .trace-empty{font-size:12px;margin:0}
+@media(max-width:450px){.ur-follow,.trace{padding:14px 21px}.ur-follow form{flex-wrap:wrap}.ur-follow input{min-width:105px}.trace .trace-actions{gap:8px}.trace .trace-reaction{font-size:11px}}
+
+/* Cream in daylight, wine at night. All three reader surfaces use one palette. */
+html{
+  --ur-panel:#f3e5d9;
+  --ur-panel-ink:#391f25;
+  --ur-panel-accent:#762d40;
+  --ur-panel-line:#9b7471;
+  --ur-panel-edge:#ddc8bb
+}
+html[data-theme=dark]{
+  --ur-panel:#542c3b;
+  --ur-panel-ink:#f6e9dc;
+  --ur-panel-accent:#f3c4c5;
+  --ur-panel-line:#bb8b9c;
+  --ur-panel-edge:#9b6677
+}
+#urSticky,html[data-theme=dark] #urSticky{
+  background:var(--ur-panel);color:var(--ur-panel-ink);
+  --ink:var(--ur-panel-ink);--accent:var(--ur-panel-accent);--line:var(--ur-panel-line);
+  border-bottom-color:var(--ur-panel-edge)
+}
+.ur-follow,.trace,html[data-theme=dark] .ur-follow,html[data-theme=dark] .trace{
+  background:var(--ur-panel)!important;color:var(--ur-panel-ink);
+  --ink:var(--ur-panel-ink);--accent:var(--ur-panel-accent);--line:var(--ur-panel-line);
+  border:0;border-radius:3px;box-shadow:none
+}
+
+/* A soft, organic wash behind reader features instead of a rectangular card. */
+.ur-follow,.trace,html[data-theme=dark] .ur-follow,html[data-theme=dark] .trace{
+  background:transparent!important;position:relative;isolation:isolate;border:0;border-radius:0;
+  box-shadow:none;max-width:455px;padding:17px 22px;margin:28px auto
+}
+.ur-follow::after,.trace::after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  inset:-4px -12px;background:var(--ur-panel);
+  border-radius:36% 41% 33% 38% / 25% 29% 31% 27%;filter:blur(12px);
+}
+.trace{padding:12px 22px}
+.trace:has(details[open])::after{border-radius:20% 25% 20% 24% / 12% 18% 15% 16%;filter:blur(13px)}
+@media(max-width:450px){.ur-follow,.trace{padding:14px 18px}.ur-follow::after,.trace::after{inset:-2px -5px;filter:blur(10px)}}

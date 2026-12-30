@@ -93,10 +93,27 @@ function tracePanel(panel,r){
  const section=el('section',null,'trace'),url=commentUrl(r),approved=notesFor(r),details=el('details'),summary=el('summary'),indicator=el('span','Write a note  +'),inner=el('div',null,'trace-inner');
  summary.append(el('span','Leave a trace'),indicator);details.append(summary,inner);
  inner.append(el('p','If something here stayed with you, leave a little of yourself behind. Only selected notes are published after review.','trace-intro'));
+ details.addEventListener('toggle',()=>{indicator.textContent=details.open?'Close  −':'Write a note  +'});
  if(url){
-   const fallback=link('Open the feedback form ↗',url,'trace-open-form');fallback.target='_blank';fallback.rel='noopener noreferrer';inner.append(fallback);
-   let loaded=false;details.addEventListener('toggle',()=>{indicator.textContent=details.open?'Close  −':'Write a note  +';if(!details.open||loaded)return;loaded=true;const frame=el('iframe',null,'trace-frame'),embedded=new URL(url);embedded.searchParams.set('embedded','true');frame.src=embedded.href;frame.title='Leave a trace form for '+r.title;frame.loading='lazy';frame.referrerPolicy='no-referrer';inner.append(frame);});
- }else{inner.append(el('p','Reader feedback will be available soon.','trace-hint'));details.addEventListener('toggle',()=>{indicator.textContent=details.open?'Close  −':'Write a note  +'})}
+   const responder=new URL(url),knownForm='/forms/d/e/1FAIpQLScOymPrDICklRQu5eE6lxyfzAcZG6VCJgrVzgNXHIDbKMY1yw/viewform';
+   // The form field IDs below belong only to this particular published form.
+   if(responder.pathname===knownForm&&integrations.commentTitleEntry==='entry.532594690'){
+     const form=el('form'),name=el('input'),note=el('textarea'),nameLabel=el('label','Name or pen-name (optional)'),noteLabel=el('label','Your little notes'),field=el('fieldset',null,'trace-reactions'),opts=el('div',null,'trace-options'),actions=el('div',null,'trace-actions'),button=el('button','Post a note'),hint=el('span','No account needed · opens Google’s confirmation','trace-hint');
+     form.method='post';responder.pathname=responder.pathname.replace(/viewform$/,'formResponse');responder.search='';form.action=responder.href;form.target='_blank';form.rel='noopener noreferrer';
+     const hidden=(key,value)=>{const input=el('input');input.type='hidden';input.name=key;input.value=value;form.append(input)};
+     hidden('entry.532594690',r.title);hidden('fvv','1');hidden('pageHistory','0');
+     name.type='text';name.name='entry.1082422107';name.id='trace-name';name.placeholder='Anonymous';name.maxLength=80;nameLabel.htmlFor=name.id;
+     note.name='entry.1854775860';note.id='trace-body';note.placeholder='Write what you felt…';note.required=true;note.maxLength=4000;noteLabel.htmlFor=note.id;
+     note.addEventListener('input',()=>note.setCustomValidity(''));
+     field.append(el('legend','How did this piece make you feel?'),opts);
+     Object.entries(REACTIONS).forEach(([emoji,caption],i)=>{const item=el('label',null,'trace-reaction'),radio=el('input');radio.type='radio';radio.name='entry.1100650918';radio.value=emoji+' '+caption;if(i===0)radio.required=true;item.append(radio,el('span',emoji,'reaction-emoji'),el('span',caption));opts.append(item)});
+     button.type='submit';actions.append(hint,button);
+     form.append(nameLabel,name,field,noteLabel,note,el('p','Selected notes may be published after review. Please do not include private information.','trace-hint'),actions);
+     form.addEventListener('submit',e=>{if(!note.value.trim()){e.preventDefault();note.setCustomValidity('Please write a little note.');note.reportValidity()}});
+     inner.append(form);
+   }
+   const fallback=link('Open Google Form instead ↗',url,'trace-open-form');fallback.target='_blank';fallback.rel='noopener noreferrer';inner.append(fallback);
+ }else inner.append(el('p','Reader feedback will be available soon.','trace-hint'));
  section.append(details);
  const list=el('div',null,'trace-comments');
  if(approved.length){
