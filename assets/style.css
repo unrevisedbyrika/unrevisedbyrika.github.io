@@ -445,3 +445,10 @@ html[data-theme=dark]{
 .trace{padding:12px 22px}
 .trace:has(details[open])::after{border-radius:20% 25% 20% 24% / 12% 18% 15% 16%;filter:blur(13px)}
 @media(max-width:450px){.ur-follow,.trace{padding:14px 18px}.ur-follow::after,.trace::after{inset:-2px -5px;filter:blur(10px)}}
+/* Public-note consent and inline feedback keep the compact approved form. */
+.trace .trace-consent{display:flex;align-items:flex-start;gap:7px;font-size:11px;line-height:1.45;margin:10px 0;color:var(--ink)}
+.trace .trace-consent input[type=checkbox]{width:14px;height:14px;flex:none;display:inline-block;margin:2px 0 0;padding:0;accent-color:var(--accent)}
+.trace .trace-submit-status{font:12px/1.5 Lora,Georgia,serif;margin:9px 0 0;color:var(--accent)}
+.trace .trace-submit-status:empty{display:none}
+.trace .trace-submit-status[data-state=error]{font-weight:500}
+.trace button:disabled{opacity:.65;cursor:wait}

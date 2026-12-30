@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id), version=Number(document.documentElement.dataset.design);
 const kinds={writings:'Writings',perspectives:'Perspectives',sketches:'Sketches',archive:'Archive'}, descriptions={writings:'writingsDescription',perspectives:'perspectivesDescription',sketches:'sketchesDescription'};
-let content=window.UR_DEFAULT, rows=[], reviews=[], integrations={};
+let content=window.UR_DEFAULT, rows=[], reviews=[], baseReviews=[], liveReviews=[], integrations={};
 function el(tag,text,cls){const n=document.createElement(tag);if(text!==null&&text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n}
 function link(text,url,cls){const a=el('a',text,cls);a.href=url;return a}
 function safeUrl(raw){if(typeof raw!=='string'||!raw.trim())return '';try{const u=new URL(raw,location.href);if(u.protocol==='https:'||(u.protocol==='http:'&&location.protocol==='http:'&&u.origin===location.origin)||(u.protocol==='file:'&&location.protocol==='file:'))return u.href}catch{}return ''}
@@ -64,13 +64,56 @@ function galleryCard(r){const fig=el('figure',null,'piece');if(r.image&&safeUrl(
 function collection(k){const panel=$('collection');panel.replaceChildren(collectionHeader(k));const sel=rows.filter(r=>k==='archive'||r.category===k);if(!sel.length){panel.append(el('p','Nothing here yet.','ur-status'));return}if(k==='sketches'||k==='perspectives'){const grid=el('div',null,'gallery');sel.forEach(r=>grid.append(galleryCard(r)));panel.append(grid)}else if(k==='archive'){let month='';sel.forEach(r=>{const d=new Date(r.date),m=isNaN(d)?'Undated':d.toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'Asia/Jakarta'});if(m!==month){month=m;panel.append(el('h3',month))}const item=el('div',null,'entry');item.append(postLink(r,r.title),dateEl(r,true));panel.append(item)})}else{sel.forEach(r=>{const article=el('article'),h=el('h2');h.append(postLink(r,r.title));if(r.image){const a=postLink(r,null),img=imageFor(r);img.classList.add('cover');a.append(img);article.append(a)}article.append(dateEl(r),h,el('p',excerpt(r.body),'excerpt'),postLink(r,'Read more →','more'));panel.append(article)})}}
 function readPost(r){const p=$('collection');p.replaceChildren();const a=el('article');a.append(dateEl(r));if(r.category==='writings'){a.append(el('h1',r.title));if(r.image){const im=imageFor(r);im.classList.add('cover');a.append(im)}a.append(el('div',r.body||'','post-body'),el('span','Rika','sign'))}else{const visual=el('div',null,'ur-visual-single');if(r.image){const f=el('figure');f.append(imageFor(r));if(r.caption)f.append(el('figcaption',r.caption));visual.append(f)}else visual.append(el('h1',r.title));if(r.body&&r.body!==r.caption)visual.append(el('p',r.body,'ur-visual-caption'));if(!r.body&&!r.caption)visual.append(el('p',r.title,'ur-visual-caption'));a.append(visual)}p.append(a);tracePanel(p,r);p.append(link('← Back to '+kinds[r.category],'#'+r.category,'more reading-return'))}
 function route(){let page=location.hash.slice(1)||'home';if(page==='perspective')page='perspectives';if(page==='about'||page==='atas')page='home';let row=null;if(page.startsWith('post/')){try{row=rows.find(r=>r.slug===decodeURIComponent(page.slice(5)))}catch{}}const active=row?row.category:page;document.querySelectorAll('.links a').forEach(a=>{if(a.dataset.page===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});$('urHome').hidden=page!=='home';$('collection').hidden=page==='home';if(page==='home'){document.title='Unrevised';version===2?home2():home1()}else if(row){document.title=row.title+' — Unrevised';readPost(row)}else if(kinds[page]){document.title=kinds[page]+' — Unrevised';collection(page)}else{document.title='Not found — Unrevised';$('collection').replaceChildren(el('h1','Page not found'),link('← Home','#home','more'))}}
-function configure(data){content={settings:{...window.UR_DEFAULT.settings,...(data.settings||{})},posts:Array.isArray(data.posts)?data.posts:[],reviews:Array.isArray(data.reviews)?data.reviews:[]};const seen=new Set();rows=content.posts.filter(r=>r&&r.published!==false&&typeof r.slug==='string'&&r.slug&&typeof r.title==='string'&&['writings','perspectives','sketches'].includes(normalize(r.category))&&!seen.has(r.slug)&&seen.add(r.slug)).map(r=>({...r,category:normalize(r.category)})).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));reviews=content.reviews.filter(r=>r&&r.published!==false&&typeof r.quote==='string'&&r.quote.trim());$('urTaglineDisplay').textContent=content.settings.tagline;$('urVerseDisplay').textContent=content.settings.poem;$('urNoteDisplay').textContent=content.settings.homeNote||'';route()}
+function configure(data){content={settings:{...window.UR_DEFAULT.settings,...(data.settings||{})},posts:Array.isArray(data.posts)?data.posts:[],reviews:Array.isArray(data.reviews)?data.reviews:[]};const seen=new Set();rows=content.posts.filter(r=>r&&r.published!==false&&typeof r.slug==='string'&&r.slug&&typeof r.title==='string'&&['writings','perspectives','sketches'].includes(normalize(r.category))&&!seen.has(r.slug)&&seen.add(r.slug)).map(r=>({...r,category:normalize(r.category)})).sort((a,b)=>(Date.parse(b.date)||0)-(Date.parse(a.date)||0));baseReviews=content.reviews.filter(r=>r&&r.published!==false&&typeof r.quote==='string'&&r.quote.trim());mergeReviews();$('urTaglineDisplay').textContent=content.settings.tagline;$('urVerseDisplay').textContent=content.settings.poem;$('urNoteDisplay').textContent=content.settings.homeNote||'';route()}
 
 
 const REACTIONS={'🤍':'I felt seen','🌷':'A little hopeful','🌧️':'Bittersweet','🕊️':'A little lighter','💭':'Still thinking about it'};
 function reactionEmoji(v){const raw=String(v||'').trim();return Object.keys(REACTIONS).find(e=>raw===e||raw===e+' '+REACTIONS[e])||'';}
 function notesFor(r){return reviews.filter(n=>n.postSlug?n.postSlug===r.slug:!!n.postTitle&&String(n.postTitle).trim()===String(r.title).trim());}
-function commentUrl(r){try{const u=new URL(integrations.commentFormUrl);if(u.protocol!=='https:'||u.hostname!=='docs.google.com'||!/^\/forms\/d\/e\/[A-Za-z0-9_-]+\/viewform$/.test(u.pathname))return '';u.search='';u.searchParams.set('usp','pp_url');const entry=String(integrations.commentTitleEntry||'');if(/^entry\.\d+$/.test(entry))u.searchParams.set(entry,r.title);return u.href;}catch{return ''}}
+function commentsEndpoint(){try{const u=new URL(String(integrations.commentsWebAppUrl||''));if(u.origin!=='https://script.google.com'||!/^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(u.pathname))return '';u.search='';u.hash='';return u.href}catch{return ''}}
+function randomHex(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')}
+function clientID(){let id='';try{id=localStorage.getItem('ur-reader-id')||''}catch{}if(!/^[a-f0-9]{32}$/.test(id)){id=randomHex();try{localStorage.setItem('ur-reader-id',id)}catch{}}return id}
+const localClientID=clientID(),pendingRequests=new Map();
+function fromFrame(source,frame){try{let w=source;for(let i=0;i<6&&w;i++){if(w===frame.contentWindow)return true;const parent=w.parent;if(parent===w)break;w=parent}}catch{}return false}
+addEventListener('message',event=>{
+ if(!/^https:\/\/(?:script\.google\.com|script\.googleusercontent\.com|[a-z0-9-]+-script\.googleusercontent\.com)$/.test(event.origin))return;
+ const d=event.data;if(!d||d.kind!=='unrevised-comments-v1'||typeof d.nonce!=='string')return;
+ const req=pendingRequests.get(d.nonce);if(!req||!fromFrame(event.source,req.frame))return;
+ req.finish(d.ok===true&&Array.isArray(d.notes)?{ok:true,notes:d.notes}:{ok:false,error:typeof d.error==='string'?d.error.slice(0,200):'Could not confirm your request.'});
+});
+function commentRequest(action,payload={},id=randomHex()){
+ return new Promise(resolve=>{
+  const endpoint=commentsEndpoint();if(!endpoint){resolve({ok:false,error:'Reader notes are not connected yet.'});return;}
+  const frame=el('iframe');frame.hidden=true;frame.title='Unrevised comments service';frame.name='ur-comment-'+id;frame.referrerPolicy='no-referrer';document.body.append(frame);
+  const finish=data=>{clearTimeout(timer);pendingRequests.delete(id);frame.remove();resolve(data)};
+  const timer=setTimeout(()=>finish({ok:false,uncertain:true,error:action==='post'?'Could not confirm your note yet. Try again with the same note, or refresh to check.':'Could not load reader notes. Please refresh.'}),30000);
+  pendingRequests.set(id,{frame,finish});
+  if(action==='read'){const url=new URL(endpoint);url.searchParams.set('action','read');url.searchParams.set('nonce',id);frame.src=url.href}
+  else{
+   const form=el('form');form.hidden=true;form.method='post';form.action=endpoint;form.target=frame.name;
+   for(const [k,v] of Object.entries({action:'post',nonce:id,client:localClientID,...payload})){const input=el('input');input.type='hidden';input.name=k;input.value=v;form.append(input)}
+   document.body.append(form);form.submit();form.remove();
+  }
+ });
+}
+function mergeReviews(){
+ const seen=new Set(),known=new Set(rows.map(r=>r.slug));reviews=[];
+ for(const n of [...liveReviews,...baseReviews]){
+  if(!n||typeof n.quote!=='string'||!n.quote.trim())continue;
+  if(n.postSlug&&!known.has(n.postSlug))continue;
+  const key=[n.postSlug||n.postTitle||'',n.name||'Anonymous reader',n.quote,reactionEmoji(n.reaction)].map(x=>String(x).trim()).join('\n');
+  if(seen.has(key))continue;seen.add(key);reviews.push(n);
+ }
+}
+function applyLiveNotes(notes){
+ liveReviews=notes.slice(0,250).filter(n=>n&&typeof n.postSlug==='string'&&typeof n.quote==='string'&&typeof n.name==='string').map(n=>({postSlug:n.postSlug.slice(0,200),postTitle:String(n.postTitle||'').slice(0,240),name:n.name.slice(0,80),quote:n.quote.slice(0,2000),reaction:reactionEmoji(n.reaction)}));
+ mergeReviews();
+ const page=location.hash.slice(1)||'home';
+ if(page==='home'||page==='about'||page==='atas'){const prior=$('urLatest').querySelector('.ur-quotes');if(prior)prior.replaceWith(quoteRail('Reader notes',reviews.map(r=>({...r,mood:reactionEmoji(r.reaction)}))));return}
+ if(page.startsWith('post/')){let r;try{r=rows.find(x=>x.slug===decodeURIComponent(page.slice(5)))}catch{}const old=$('collection').querySelector('.trace-comments');if(r&&old)old.replaceWith(traceComments(r))}
+}
+let loadingComments=false,lastCommentFetch=0,commentMutation=0;
+async function refreshComments(){if(!commentsEndpoint()||loadingComments||Date.now()-lastCommentFetch<15000)return;loadingComments=true;const generation=commentMutation,result=await commentRequest('read');loadingComments=false;if(result.ok&&generation===commentMutation){lastCommentFetch=Date.now();applyLiveNotes(result.notes)}}
 function syncContact(){const e=String(integrations.contactEmail||'').trim(),label=$('urContactEmail'),wrap=$('urContact');if(!label||!wrap)return;const ok=/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e)&&e.length<255;wrap.hidden=!ok;if(ok){label.textContent=e;label.href='mailto:'+e}}
 
 function quoteRail(title,items){
@@ -89,48 +132,52 @@ function quoteRail(title,items){
  if(items.length>1)controls.append(prev,next,pause);sec.append(head,items.length?rail:el('p','No reader notes yet.','ur-quote-empty'));return sec;
 }
 
-function tracePanel(panel,r){
- const section=el('section',null,'trace'),url=commentUrl(r),approved=notesFor(r),details=el('details'),summary=el('summary'),indicator=el('span','Write a note  +'),inner=el('div',null,'trace-inner');
- summary.append(el('span','Leave a trace'),indicator);details.append(summary,inner);
- inner.append(el('p','If something here stayed with you, leave a little of yourself behind. Only selected notes are published after review.','trace-intro'));
- details.addEventListener('toggle',()=>{indicator.textContent=details.open?'Close  −':'Write a note  +'});
- if(url){
-   const responder=new URL(url),knownForm='/forms/d/e/1FAIpQLScOymPrDICklRQu5eE6lxyfzAcZG6VCJgrVzgNXHIDbKMY1yw/viewform';
-   // The form field IDs below belong only to this particular published form.
-   if(responder.pathname===knownForm&&integrations.commentTitleEntry==='entry.532594690'){
-     const form=el('form'),name=el('input'),note=el('textarea'),nameLabel=el('label','Name or pen-name (optional)'),noteLabel=el('label','Your little notes'),field=el('fieldset',null,'trace-reactions'),opts=el('div',null,'trace-options'),actions=el('div',null,'trace-actions'),button=el('button','Post a note'),hint=el('span','No account needed · opens Google’s confirmation','trace-hint');
-     form.method='post';responder.pathname=responder.pathname.replace(/viewform$/,'formResponse');responder.search='';form.action=responder.href;form.target='_blank';form.rel='noopener noreferrer';
-     const hidden=(key,value)=>{const input=el('input');input.type='hidden';input.name=key;input.value=value;form.append(input)};
-     hidden('entry.532594690',r.title);hidden('fvv','1');hidden('pageHistory','0');
-     name.type='text';name.name='entry.1082422107';name.id='trace-name';name.placeholder='Anonymous';name.maxLength=80;nameLabel.htmlFor=name.id;
-     note.name='entry.1854775860';note.id='trace-body';note.placeholder='Write what you felt…';note.required=true;note.maxLength=4000;noteLabel.htmlFor=note.id;
-     note.addEventListener('input',()=>note.setCustomValidity(''));
-     field.append(el('legend','How did this piece make you feel?'),opts);
-     Object.entries(REACTIONS).forEach(([emoji,caption],i)=>{const item=el('label',null,'trace-reaction'),radio=el('input');radio.type='radio';radio.name='entry.1100650918';radio.value=emoji+' '+caption;if(i===0)radio.required=true;item.append(radio,el('span',emoji,'reaction-emoji'),el('span',caption));opts.append(item)});
-     button.type='submit';actions.append(hint,button);
-     form.append(nameLabel,name,field,noteLabel,note,el('p','Selected notes may be published after review. Please do not include private information.','trace-hint'),actions);
-     form.addEventListener('submit',e=>{if(!note.value.trim()){e.preventDefault();note.setCustomValidity('Please write a little note.');note.reportValidity()}});
-     inner.append(form);
-   }
-   const fallback=link('Open Google Form instead ↗',url,'trace-open-form');fallback.target='_blank';fallback.rel='noopener noreferrer';inner.append(fallback);
- }else inner.append(el('p','Reader feedback will be available soon.','trace-hint'));
- section.append(details);
- const list=el('div',null,'trace-comments');
+function traceComments(r){
+ const approved=notesFor(r),list=el('div',null,'trace-comments');
  if(approved.length){
-   const counts=Object.fromEntries(Object.keys(REACTIONS).map(e=>[e,0]));approved.forEach(n=>{const e=reactionEmoji(n.reaction);if(e)counts[e]++});
-   if(Object.values(counts).some(Boolean)){list.append(el('span','Reactions from published notes','trace-kicker'));const tally=el('div',null,'trace-tally');Object.entries(counts).filter(([,v])=>v).forEach(([e,v])=>tally.append(el('span',e+' '+v)));list.append(tally);}
-   list.append(quoteRail('Reader notes',approved.map(n=>({...n,mood:reactionEmoji(n.reaction)}))));
- }else{list.append(el('p','No reader notes yet.','trace-empty'));}
- section.append(list);panel.append(section);
+  const counts=Object.fromEntries(Object.keys(REACTIONS).map(e=>[e,0]));approved.forEach(n=>{const e=reactionEmoji(n.reaction);if(e)counts[e]++});
+  if(Object.values(counts).some(Boolean)){list.append(el('span','Reader reactions','trace-kicker'));const tally=el('div',null,'trace-tally');Object.entries(counts).filter(([,v])=>v).forEach(([e,v])=>tally.append(el('span',e+' '+v)));list.append(tally)}
+  list.append(quoteRail('Reader notes',approved.map(n=>({...n,mood:reactionEmoji(n.reaction)}))));
+ }else list.append(el('p','No reader notes yet.','trace-empty'));
+ return list;
 }
-
+function tracePanel(panel,r){
+ const section=el('section',null,'trace'),details=el('details'),summary=el('summary'),indicator=el('span','Write a note  +'),inner=el('div',null,'trace-inner');
+ summary.append(el('span','Leave a trace'),indicator);details.append(summary,inner);
+ details.addEventListener('toggle',()=>{indicator.textContent=details.open?'Close  −':'Write a note  +'});
+ inner.append(el('p','If something here stayed with you, leave a little of yourself behind.','trace-intro'));
+ if(commentsEndpoint()){
+  const form=el('form'),name=el('input'),note=el('textarea'),nameLabel=el('label','Name or pen-name (optional)'),noteLabel=el('label','Your little notes'),field=el('fieldset',null,'trace-reactions'),opts=el('div',null,'trace-options'),actions=el('div',null,'trace-actions'),button=el('button','Post a note'),hint=el('span','No account needed','trace-hint'),status=el('p','','trace-submit-status'),consent=el('label',null,'trace-consent'),check=el('input'),trap=el('input');
+  name.type='text';name.name='name';name.id='trace-name';name.placeholder='Anonymous';name.maxLength=80;nameLabel.htmlFor=name.id;
+  note.name='quote';note.id='trace-body';note.placeholder='Write what you felt…';note.required=true;note.maxLength=2000;noteLabel.htmlFor=note.id;
+  note.addEventListener('input',()=>note.setCustomValidity(''));
+  field.append(el('legend','How did this piece make you feel?'),opts);
+  Object.entries(REACTIONS).forEach(([emoji,caption],i)=>{const item=el('label',null,'trace-reaction'),radio=el('input');radio.type='radio';radio.name='reaction';radio.value=emoji+' '+caption;if(i===0)radio.required=true;item.append(radio,el('span',emoji,'reaction-emoji'),el('span',caption));opts.append(item)});
+  check.type='checkbox';check.name='consent';check.required=true;check.value='yes';consent.append(check,el('span','I understand my note, pen-name and reaction will be public. Please do not share private information.'));
+  trap.type='text';trap.name='website';trap.tabIndex=-1;trap.autocomplete='off';trap.hidden=true;trap.setAttribute('aria-hidden','true');
+  status.setAttribute('role','status');status.setAttribute('aria-live','polite');button.type='submit';actions.append(hint,button);
+  form.append(nameLabel,name,field,noteLabel,note,consent,trap,actions,status);
+  let lastPayload='',requestID='';
+  form.addEventListener('submit',async e=>{
+   e.preventDefault();if(button.disabled)return;if(!note.value.trim()){note.setCustomValidity('Please write a little note.');note.reportValidity();return}
+   const fd=new FormData(form),payload={postSlug:r.slug,postTitle:r.title,name:name.value.trim(),quote:note.value.trim(),reaction:fd.get('reaction')||'',consent:fd.get('consent')||'',website:trap.value};
+   const signature=JSON.stringify(payload);if(lastPayload!==signature||!requestID){requestID=randomHex();lastPayload=signature}
+   button.disabled=true;button.textContent='Sending…';status.textContent='Posting your note…';status.dataset.state='pending';
+   const result=await commentRequest('post',payload,requestID);button.disabled=false;button.textContent='Post a note';
+   if(result.ok){form.reset();lastPayload='';requestID='';status.textContent='Thank you for leaving a trace. Your note is now public. 🌷';status.dataset.state='success';commentMutation++;lastCommentFetch=Date.now();applyLiveNotes(result.notes)}
+   else{status.textContent=result.error;status.dataset.state='error'}
+  });
+  inner.append(form);
+ }else inner.append(el('p','Reader feedback will be available soon.','trace-hint'));
+ section.append(details,traceComments(r));panel.append(section);
+}
 function toggleText(){$('toggle').textContent=document.documentElement.dataset.theme==='dark'?'Light':'Dark'}
 toggleText();$('toggle').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ur-theme',t)}catch{}toggleText()};
 $('backTop').onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
-addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0);refreshComments()});
 configure(window.UR_DEFAULT);
 Promise.all(['content.json','content/writings.json','content/perspectives.json','content/sketches.json','content/reviews.json'].map(path=>fetch(path,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Content unavailable: '+path);return r.json()})).concat(fetch('integrations.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))))
-.then(([site,writings,perspectives,sketches,notes,config])=>{integrations=config||{};syncContact();const posts=[...['writings','perspectives','sketches'].flatMap((category,i)=>{const entries=[writings,perspectives,sketches][i];if(!Array.isArray(entries))throw Error(category+' must be a list');return entries.filter(post=>post&&typeof post.slug==='string'&&post.slug.trim()).map(post=>({...post,category,slug:category+'/'+post.slug}))})];configure({settings:site.settings,posts,reviews:notes})}).catch(()=>{$('loadStatus').hidden=false;$('loadStatus').textContent='Content could not be loaded. Please refresh or check content.json.'});
+.then(([site,writings,perspectives,sketches,notes,config])=>{integrations=config||{};syncContact();const posts=[...['writings','perspectives','sketches'].flatMap((category,i)=>{const entries=[writings,perspectives,sketches][i];if(!Array.isArray(entries))throw Error(category+' must be a list');return entries.filter(post=>post&&typeof post.slug==='string'&&post.slug.trim()).map(post=>({...post,category,slug:category+'/'+post.slug}))})];configure({settings:site.settings,posts,reviews:notes});refreshComments()}).catch(()=>{$('loadStatus').hidden=false;$('loadStatus').textContent='Content could not be loaded. Please refresh or check content.json.'});
 
 const originalNav=document.querySelector('body > nav.links'),sticky=document.getElementById('urSticky');
 function syncSticky(){sticky.hidden=originalNav.getBoundingClientRect().bottom>0;}
