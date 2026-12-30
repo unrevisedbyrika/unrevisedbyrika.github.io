@@ -150,3 +150,36 @@ content:
     type: text
     label: Approved reader note
     required: true
+  - name: postTitle
+    type: string
+    label: Writing title
+    description: Copy the exact Writing title from the approved Google Forms response. Leave empty for a general homepage note.
+  - name: postSlug
+    type: string
+    label: Optional exact post link ID
+    description: Optional stable category/link ID, for example writings/first-post. Overrides Writing title.
+  - name: reaction
+    type: string
+    label: Reader reaction
+    description: Copy the emoji or full reaction from the approved response.
+- name: integrations
+  label: Reader features and contact
+  type: file
+  path: integrations.json
+  format: json
+  fields:
+  - name: commentFormUrl
+    type: string
+    label: Public Google Forms responder URL
+  - name: commentTitleEntry
+    type: string
+    label: Writing title field ID
+    description: Preserve entry.532594690 unless the form is replaced.
+  - name: newsletterUsername
+    type: string
+    label: Buttondown newsletter username
+    description: Set only when your Buttondown account is ready; otherwise the follow form remains hidden.
+  - name: contactEmail
+    type: string
+    label: Public contact email
+    description: Displayed publicly in the website footer. Use only a dedicated public address.
