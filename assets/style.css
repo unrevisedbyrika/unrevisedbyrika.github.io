@@ -453,13 +453,13 @@ html[data-theme=dark]{
 .trace .trace-submit-status[data-state=error]{font-weight:500}
 .trace button:disabled{opacity:.65;cursor:wait}
 
-/* Gallery: keep each sketch's original proportions, without a frame. */
-.ur-sketch-gallery{align-items:start;row-gap:30px}
-.ur-sketch-gallery .ur-sketch-piece button{aspect-ratio:1;display:grid;place-items:center;overflow:visible}
-.ur-sketch-gallery .ur-sketch-piece button img{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto;object-fit:contain}
-.ur-static-gallery .ur-sketch-slide .ur-visual-image{overflow:visible}
-.ur-static-gallery .ur-sketch-slide img{object-fit:contain;min-width:0;min-height:0;transform:none}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){.ur-static-gallery .ur-sketch-slide a:hover img,.ur-static-gallery .ur-sketch-slide a:focus-visible img{transform:scale(1.045)}}
+/* Gallery: keep every visual journal image in its original proportions. */
+.gallery{align-items:start;row-gap:30px}
+.gallery .piece button{aspect-ratio:1;display:grid;place-items:center;overflow:visible}
+.gallery .piece button img{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto;object-fit:contain}
+.ur-static-gallery .slide .ur-visual-image{overflow:visible}
+.ur-static-gallery .slide img{object-fit:contain;min-width:0;min-height:0;transform:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.ur-static-gallery .slide a:hover img,.ur-static-gallery .slide a:focus-visible img{transform:scale(1.045)}}
 .piece figcaption{margin-top:9px}
 .ur-piece-title{display:block;font:italic 300 24px/1.2 "Cormorant Garamond",Lora,Georgia,serif;color:var(--ink);margin:0 0 4px}
 .ur-piece-caption{font:400 13px/1.5 Lora,Georgia,serif;margin:0;color:var(--ink);white-space:pre-line}
@@ -478,7 +478,7 @@ html[data-theme=dark]{
 .ur-viewer-title{font:italic 300 28px/1.2 "Cormorant Garamond",Lora,Georgia,serif;margin:10px 0 4px;transform:none}
 .ur-viewer-caption{font:400 13px/1.5 Lora,Georgia,serif;white-space:pre-line;max-width:650px;margin:0 auto 7px}
 .ur-viewer-info .more{font-size:12px}
-@media(max-width:600px){.ur-sketch-gallery{row-gap:20px}.ur-piece-title{font-size:21px}.ur-piece-caption{font-size:12px}.ur-gallery-viewer{width:96vw;max-width:96vw;padding:10px}.ur-viewer-stage{grid-template-columns:40px minmax(0,1fr) 40px;gap:5px}.ur-viewer-stage button{padding:9px}.ur-viewer-photo{height:min(59vh,600px);height:min(59dvh,600px)}.ur-viewer-title{font-size:24px}}
+@media(max-width:600px){.gallery{row-gap:20px}.ur-piece-title{font-size:21px}.ur-piece-caption{font-size:12px}.ur-gallery-viewer{width:96vw;max-width:96vw;padding:10px}.ur-viewer-stage{grid-template-columns:40px minmax(0,1fr) 40px;gap:5px}.ur-viewer-stage button{padding:9px}.ur-viewer-photo{height:min(59vh,600px);height:min(59dvh,600px)}.ur-viewer-title{font-size:24px}}
 
 /* Continue reading in the same collection. */
 .ur-post-navigation{width:100%;max-width:none;margin:27px 0 22px;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px;font:400 13px/1.4 Lora,Georgia,serif;letter-spacing:0}
