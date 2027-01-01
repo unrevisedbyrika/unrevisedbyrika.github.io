@@ -3,12 +3,21 @@
     "slug": "1st-perspectivepost",
     "title": "Morning Jakarta",
     "date": "2026-12-30",
-    "image": "/assets/uploads/WhatsApp Image 2027-01-01 at 22.04.30.jpeg"
+    "image": "/assets/uploads/WhatsApp Image 2027-01-01 at 22.04.30.jpeg",
+    "caption": "Unexpectedly, a pretty Jakarta's sky in the morning"
   },
   {
     "slug": "2nd-perspectivepost",
     "title": "A beautiful sunset in Dago",
     "date": "2026-09-12",
-    "image": "/assets/uploads/WhatsApp Image 2027-01-01 at 22.04.34.jpeg"
+    "image": "/assets/uploads/WhatsApp Image 2027-01-01 at 22.04.34.jpeg",
+    "caption": "A rare pinkish sunset in Dago, Bandung - after weekend's work"
+  },
+  {
+    "slug": "3rd-perspectivepost",
+    "title": "Branches",
+    "date": "2026-09-22",
+    "image": "/assets/uploads/WhatsApp Image 2027-01-01 at 22.04.33.jpeg",
+    "caption": "Just a random branches, which maybe no one ever see"
   }
 ]
