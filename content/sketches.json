@@ -3,6 +3,21 @@
     "slug": "1st-sketchespost",
     "title": "Three Holiday Cats",
     "date": "2026-12-25",
-    "image": "/assets/uploads/WhatsApp Image 2026-12-28 at 15.50.31 (1).jpeg"
+    "image": "/assets/uploads/WhatsApp Image 2026-12-28 at 15.50.31 (1).jpeg",
+    "caption": "Three random cat, on holiday season"
+  },
+  {
+    "slug": "2nd-sketchespost",
+    "title": "Blue Hydrangeas",
+    "date": "2027-01-01",
+    "image": "/assets/uploads/Blue-Flowers-Clean.png",
+    "caption": "Some blue hydrangeas for the new year - 2027"
+  },
+  {
+    "slug": "3rd-sketchespost",
+    "title": "Red Hibiscus",
+    "date": "2027-01-01",
+    "image": "/assets/uploads/WhatsApp Image 2027-01-01 at 22.44.40.jpeg",
+    "caption": "Requested to draw bunch of red hibiscus, to symbolize braveness"
   }
 ]
