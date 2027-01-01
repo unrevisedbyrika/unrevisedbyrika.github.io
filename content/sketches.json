@@ -23,8 +23,22 @@
   {
     "slug": "4th-sketchespost",
     "title": "Daisies on the wall",
-    "date": "2027-01-01",
+    "date": "2026-12-13",
     "image": "/assets/uploads/White-Flowers-Clean.png",
     "caption": "a fresh bunch of daisies on the wall, something you usually just passed by"
+  },
+  {
+    "slug": "5th-sketchespost",
+    "title": "Lupin flowers nearby the lake",
+    "date": "2026-12-06",
+    "image": "/assets/uploads/01-Coastal-Flowers-HD.png",
+    "caption": "Sunny day, the contrast between purple lupin flowers and blue sky and water "
+  },
+  {
+    "slug": "6th-sketchespost",
+    "title": "Chamomile in the night",
+    "date": "2026-12-13",
+    "image": "/assets/uploads/05-Moonlit-Flowers-HD.png",
+    "caption": "Groups of chamomile, shining the late night sky"
   }
 ]
