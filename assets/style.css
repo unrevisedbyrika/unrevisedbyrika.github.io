@@ -486,3 +486,8 @@ html[data-theme=dark]{
 .ur-post-nav-link.ur-next{text-align:right;align-items:flex-end}.ur-post-nav-label{font-size:11px;letter-spacing:.06em;color:var(--accent)}
 .ur-post-nav-title{font:italic 300 22px/1.2 "Cormorant Garamond",Lora,Georgia,serif}
 @media(max-width:600px){.ur-post-navigation{gap:12px;margin:23px 0 18px}.ur-post-nav-title{font-size:19px}}
+
+/* Homepage only: a quiet visual journal with artwork and its title. */
+.ur-static-gallery .slide .ur-visual-summary,.ur-static-gallery .slide .category{display:none}
+.ur-static-gallery .slide h3{font-size:17px;text-align:center;line-height:1.2;margin:8px 0 1px}
+@media(max-width:650px){.ur-static-gallery .slide h3{font-size:16px}}
